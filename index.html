@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="고등학생 2학년 아들의 일상 습관 형성을 돕고, 미션 달성을 통한 재미있는 포인트 보상을 지급하는 온가족 습관 메이커 앱">
+    <title>HabitQuest - 고등학생 생활 습관 체크 & 게임화 보상 앱</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- App Header -->
+    <header>
+        <div class="header-container">
+            <div class="logo-section">
+                <span class="logo-icon">⚡</span>
+                <h1 class="logo-text">HabitQuest <span class="logo-badge">Lv.Up</span></h1>
+            </div>
+            
+            <!-- Desktop Role Switcher -->
+            <nav class="role-switcher desktop-only" aria-label="역할 선택">
+                <button class="role-btn active" id="btn-role-son" data-role="son">
+                    <span>👦</span> 아들 (참가자)
+                </button>
+                <button class="role-btn" id="btn-role-parent" data-role="parent">
+                    <span>👨‍💼</span> 부모 (매니저)
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main>
+        
+        <!-- ==================== PARTICIPANT (SON) VIEW ==================== -->
+        <section id="son-section" class="manager-container" style="display: block;">
+            
+            <!-- Dynamic Nudge Board (Parent messages) -->
+            <div id="nudge-container" style="display: none;"></div>
+
+            <div class="dashboard-grid">
+                
+                <!-- Left: Daily Quests -->
+                <div class="quest-section">
+                    
+                    <!-- Profile Status Box -->
+                    <div class="glass-panel profile-card">
+                        <div class="avatar-section">
+                            <div class="avatar">👦</div>
+                            <div class="level-badge" id="son-level">3</div>
+                        </div>
+                        <div class="user-info">
+                            <div class="user-name-title">
+                                <span class="user-name" id="son-name">김민재</span>
+                                <span class="user-title" id="son-title">성실한 열공러</span>
+                            </div>
+                            <div class="exp-container">
+                                <div class="exp-text-row">
+                                    <span>경험치</span>
+                                    <span id="exp-ratio">280 / 600 EXP</span>
+                                </div>
+                                <div class="exp-bar-bg">
+                                    <div class="exp-bar-fill" id="exp-bar-fill" style="width: 45%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="status-stats">
+                            <div class="stat-box">
+                                <span class="stat-label">보유 포인트</span>
+                                <span class="stat-val pts" id="son-points">1,250</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-label">불꽃 스트릭</span>
+                                <span class="stat-val streak">🔥 <span id="son-streak">5</span>일</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Category Tab Buttons -->
+                    <nav class="quest-tabs" aria-label="퀘스트 필터">
+                        <button class="quest-tab-btn active" data-category="all" id="tab-all">🔥 전체 퀘스트</button>
+                        <button class="quest-tab-btn" data-category="morning" id="tab-morning">🌅 아침 루틴</button>
+                        <button class="quest-tab-btn" data-category="study" id="tab-study">🏫 학교 & 공부</button>
+                        <button class="quest-tab-btn" data-category="evening" id="tab-evening">🌙 저녁 마무리</button>
+                    </nav>
+
+                    <!-- Quest checklist feed -->
+                    <div class="quest-list" id="quest-list">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Right: Reward Shop & Purchase Logs -->
+                <aside class="sidebar" aria-label="보상 상점">
+                    <div class="glass-panel sidebar-panel" style="margin-bottom: 2rem;">
+                        <div class="sidebar-title-row">
+                            <h2 class="sidebar-title">🛍️ 획득 포인트 보상 상점</h2>
+                        </div>
+                        <div class="reward-list" id="reward-list">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="glass-panel sidebar-panel">
+                        <div class="sidebar-title-row">
+                            <h2 class="sidebar-title" style="font-size:0.95rem;">📋 최근 보상 신청 내역</h2>
+                        </div>
+                        <div id="purchase-history-list">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                </aside>
+
+            </div>
+        </section>
+
+
+        <!-- ==================== MANAGER (PARENT) VIEW ==================== -->
+        <section id="parent-section" class="manager-container" style="display: none;">
+            
+            <!-- Quick Status Row -->
+            <div class="glass-panel profile-card" style="margin-bottom: 2rem; padding: 1.25rem;">
+                <div style="display: flex; align-items: center; gap: 1rem; flex: 1;">
+                    <span style="font-size: 2.2rem;">👨‍💼</span>
+                    <div>
+                        <h2 style="font-size:1.15rem; font-weight:700;">부모용 습관 매니저 센터</h2>
+                        <p style="font-size: 0.8rem; color:var(--text-muted);">
+                            아들 <strong id="parent-son-name">김민재</strong>의 현재 포인트: 
+                            <strong id="parent-son-points" style="color:var(--accent);">1,250</strong> pts (Lv.<span id="parent-son-level">3</span> / <span id="parent-son-streak">5</span>일 연속 성공)
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="manager-grid">
+                
+                <!-- Left Column: Approvals Queue & Analytics -->
+                <div>
+                    <!-- Approval Requests Feed -->
+                    <div class="glass-panel admin-card">
+                        <div class="admin-header">
+                            <h2 class="admin-title">🔔 검토 및 승인 대기 목록</h2>
+                        </div>
+                        <div class="approval-list" id="approval-list">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Statistics heatmaps and charts -->
+                    <div class="glass-panel admin-card">
+                        <div class="admin-header">
+                            <h2 class="admin-title">📊 최근 5주간 습관 달성 달력 (Heatmap)</h2>
+                        </div>
+                        <p style="font-size: 0.75rem; color:var(--text-muted); margin-bottom: 1rem;">
+                            요일별 성실도 시각화. 짙은 파란색에 가까울수록 많은 퀘스트를 완료한 날입니다.
+                        </p>
+                        <div class="heatmap-container" id="stats-heatmap">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                        
+                        <div class="chart-container">
+                            <div class="chart-header">
+                                <h3 class="chart-title">⏰ 카테고리별 최근 완료 비율</h3>
+                            </div>
+                            <div class="bar-chart" id="stats-category-chart">
+                                <!-- Populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Settings & Points Adjustments -->
+                <aside class="sidebar" aria-label="매니저 설정">
+                    <!-- Point Adjustment Box -->
+                    <div class="glass-panel sidebar-panel" style="margin-bottom: 2rem;">
+                        <h2 class="sidebar-title" style="margin-bottom: 1rem; font-size:1rem;">🪙 포인트 보너스 / 패널티 지급</h2>
+                        <form id="adjust-points-form">
+                            <div class="admin-input-group">
+                                <label for="adjust-points-amt" class="admin-label">지급할 포인트 수치 (차감 시 마이너스)</label>
+                                <input type="number" id="adjust-points-amt" class="admin-input" placeholder="예: 200 또는 -100" required>
+                            </div>
+                            <div class="admin-input-group">
+                                <label for="adjust-points-reason" class="admin-label">지급 사유</label>
+                                <input type="text" id="adjust-points-reason" class="admin-input" placeholder="예: 주말 자습 칭찬 보너스" required>
+                            </div>
+                            <button type="submit" class="btn-admin-submit" style="width:100%;">확인 및 반영</button>
+                        </form>
+                    </div>
+
+                    <!-- Send Nudge / Msg -->
+                    <div class="glass-panel sidebar-panel" style="margin-bottom: 2rem;">
+                        <h2 class="sidebar-title" style="margin-bottom: 1rem; font-size:1rem;">💬 아들에게 응원 메시지 보내기</h2>
+                        <form id="nudge-form">
+                            <div class="admin-input-group">
+                                <textarea id="nudge-text-val" class="admin-input" style="height:60px; resize:none;" placeholder="예: 민재야, 오늘 아침 식사 챙겨 먹는 모습 아주 보기 좋았다! 화이팅!" required></textarea>
+                            </div>
+                            <button type="submit" class="btn-admin-submit" style="width:100%;">메시지 전송</button>
+                        </form>
+                    </div>
+
+                    <!-- Habit Setup Forms -->
+                    <div class="glass-panel sidebar-panel" style="margin-bottom: 2rem;">
+                        <h2 class="sidebar-title" style="margin-bottom: 1rem; font-size:1rem;">⚙️ 새 퀘스트 추가하기</h2>
+                        <form id="new-habit-form">
+                            <div class="admin-input-group">
+                                <label for="habit-title" class="admin-label">퀘스트 명칭</label>
+                                <input type="text" id="habit-title" class="admin-input" placeholder="예: 영단어 50개 암기" required>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap:0.5rem; margin-bottom: 0.5rem;">
+                                <div class="admin-input-group">
+                                    <label for="habit-category" class="admin-label">카테고리</label>
+                                    <select id="habit-category" class="admin-input" style="padding:0.45rem;">
+                                        <option value="morning">아침 루틴</option>
+                                        <option value="study" selected>학교 & 공부</option>
+                                        <option value="evening">저녁 마무리</option>
+                                    </select>
+                                </div>
+                                <div class="admin-input-group">
+                                    <label for="habit-time" class="admin-label">완료 시각</label>
+                                    <input type="time" id="habit-time" class="admin-input" value="08:00">
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap:0.5rem; margin-bottom: 0.5rem;">
+                                <div class="admin-input-group">
+                                    <label for="habit-points" class="admin-label">지급 포인트</label>
+                                    <input type="number" id="habit-points" class="admin-input" value="50">
+                                </div>
+                                <div class="admin-input-group">
+                                    <label for="habit-exp" class="admin-label">지급 경험치</label>
+                                    <input type="number" id="habit-exp" class="admin-input" value="10">
+                                </div>
+                            </div>
+                            <div class="admin-input-group">
+                                <label for="habit-desc" class="admin-label">상세 내용 설명</label>
+                                <input type="text" id="habit-desc" class="admin-input" placeholder="예: 매일 핵심 영단어 백지에 자가 테스트">
+                            </div>
+                            <div class="admin-input-group" style="flex-direction: row; gap: 0.5rem; align-items: center; cursor:pointer;">
+                                <input type="checkbox" id="habit-photo-req" style="width: 18px; height: 18px;">
+                                <label for="habit-photo-req" class="admin-label" style="cursor:pointer; margin-bottom:0;">📸 등교/노트처럼 사진 인증 필수</label>
+                            </div>
+                            <button type="submit" class="btn-admin-submit" style="width:100%; margin-top: 0.5rem;">퀘스트 추가</button>
+                        </form>
+                    </div>
+
+                    <!-- Manage Reward Coupons -->
+                    <div class="glass-panel sidebar-panel" style="margin-bottom: 2rem;">
+                        <h2 class="sidebar-title" style="margin-bottom: 1rem; font-size:1rem;">🎁 상점 보상 쿠폰 관리</h2>
+                        <div id="admin-rewards-list" style="margin-bottom: 1rem;">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Backup & Synchronization Section -->
+                    <div class="glass-panel sidebar-panel">
+                        <h2 class="sidebar-title" style="margin-bottom: 0.5rem; font-size:1.05rem;">🔗 기기간 데이터 수동 동기화</h2>
+                        <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom: 1rem;">
+                            아들과 부모님의 기기가 다를 때, 아래 코드를 복사해서 다른 기기에 붙여넣고 동기화 버튼을 누르면 실시간 동기화됩니다.
+                        </p>
+                        <div class="admin-input-group">
+                            <textarea id="sync-code-area" class="admin-input sync-textarea" placeholder="생성된 동기화 코드가 표시되거나 입력하는 창입니다."></textarea>
+                        </div>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.5rem;">
+                            <button class="btn-admin-submit" style="background:#0284c7;" id="btn-generate-sync">코드 생성 & 복사</button>
+                            <button class="btn-admin-submit" style="background:#0d9488;" id="btn-import-sync">동기화 가져오기</button>
+                        </div>
+                    </div>
+                </aside>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODALS & POPUPS ==================== -->
+
+    <!-- Photo Upload / Capture Simulator Modal -->
+    <div class="modal-overlay" id="photo-modal">
+        <div class="glass-panel modal-content" style="padding: 1.5rem;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="photo-upload-title">인증사진 촬영</h3>
+                <button class="modal-close" aria-label="닫기">&times;</button>
+            </div>
+            
+            <div class="camera-container">
+                <!-- If camera permissions allow, this shows camera feed. Fallback shows simulated frame. -->
+                <video id="camera-preview" class="camera-preview" autoplay playsinline></video>
+                <div class="camera-overlay-box">인증 사진 캡처 영역</div>
+            </div>
+            
+            <div class="camera-controls">
+                <button class="btn-admin-submit" onclick="captureMockPhoto()" style="background:var(--cyan); padding: 0.5rem 1.5rem;">
+                    📸 지금 촬영하기
+                </button>
+            </div>
+            
+            <div style="margin-top: 1rem; border-top: 1px solid var(--card-border); padding-top: 1rem;">
+                <p class="admin-label" style="margin-bottom:0.5rem;">💻 <b>테스트용 샘플 이미지 선택하기</b> (카메라 대용):</p>
+                <div class="camera-gallery-grid">
+                    <button class="gallery-sample-btn" data-img="https://images.unsplash.com/photo-1507034589631-9433cc6bc453?w=500" title="현관문/외출">
+                        <img src="https://images.unsplash.com/photo-1507034589631-9433cc6bc453?w=120" alt="현관문">
+                    </button>
+                    <button class="gallery-sample-btn" data-img="https://images.unsplash.com/photo-1453733190148-c44698c26588?w=500" title="자습/공부 백지노트">
+                        <img src="https://images.unsplash.com/photo-1453733190148-c44698c26588?w=120" alt="백지노트1">
+                    </button>
+                    <button class="gallery-sample-btn" data-img="https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=500" title="자습/공부 백지노트 2">
+                        <img src="https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=120" alt="백지노트2">
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Zoom Modal -->
+    <div class="modal-overlay" id="zoom-modal">
+        <div class="glass-panel modal-content" style="max-width:600px; padding: 1.25rem;">
+            <div class="modal-header" style="margin-bottom:0.75rem;">
+                <h3 class="modal-title">인증사진 상세 보기</h3>
+                <button class="modal-close" aria-label="닫기">&times;</button>
+            </div>
+            <img src="" id="zoom-img-display" style="width:100%; border-radius:8px; display:block; border:1px solid var(--card-border);" alt="인증샷 확대본">
+        </div>
+    </div>
+
+    <!-- Level Up Celebration Modal -->
+    <div class="modal-overlay" id="level-up-modal">
+        <div class="glass-panel modal-content" style="max-width: 400px; text-align: center; padding: 2.5rem 1.5rem; border-color: var(--accent);">
+            <div style="font-size: 4rem; line-height: 1; margin-bottom: 1rem; animation: floatAnim 2s infinite ease-in-out;">🏆</div>
+            <h2 style="font-family: var(--font-outfit); font-size: 2.2rem; font-weight: 900; background: linear-gradient(135deg, var(--accent), #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">LEVEL UP!</h2>
+            
+            <p style="margin-top: 1rem; font-size: 1.1rem; font-weight: 500;">축하합니다! 아들의 습관 등급이 올랐습니다.</p>
+            
+            <div style="margin: 1.5rem 0; background: rgba(245, 158, 11, 0.1); border: 1.5px solid var(--accent); padding: 1rem; border-radius: 16px;">
+                <p style="font-size: 0.9rem; color: var(--text-muted);">새로운 칭호 획득</p>
+                <p style="font-size: 1.3rem; font-weight: 700; color: #fff; margin-top: 0.25rem;" id="new-title-display">성실한 열공러</p>
+                <p style="font-size: 1rem; color: var(--accent); font-weight: 800; margin-top: 0.5rem; font-family: var(--font-outfit);">LEVEL <span id="new-level-display">4</span></p>
+            </div>
+
+            <button class="btn-admin-submit" onclick="closeModals()" style="background: var(--accent); color: #000; width: 100%; font-size:1rem;">확인 완료</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification Overlay Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Mobile Navigation Tab Bar (Fixed Bottom) -->
+    <nav class="mobile-nav mobile-only" aria-label="하단 네비게이션">
+        <button class="mobile-nav-btn active" id="mobile-tab-son">
+            <span class="icon">👦</span>
+            <span>아들 (참가자)</span>
+        </button>
+        <button class="mobile-nav-btn" id="mobile-tab-parent">
+            <span class="icon">👨‍💼</span>
+            <span>부모 (매니저)</span>
+        </button>
+    </nav>
+
+    <!-- JS Scripts imports -->
+    <script src="dummy_data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

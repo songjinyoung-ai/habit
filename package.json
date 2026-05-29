@@ -1,0 +1,20 @@
+{
+  "name": "habitquest",
+  "version": "1.0.0",
+  "description": "Gamified Habit Tracker for Korean Highschool Sophomore and Parent",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx -y http-server -p 3000 -o"
+  },
+  "keywords": [
+    "habit",
+    "gamification",
+    "parent-child",
+    "tracker"
+  ],
+  "author": "Antigravity",
+  "license": "ISC",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}
